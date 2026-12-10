@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06695d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CC Scanner">
+<title>Cycle Count Scanner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="xlsx.full.min.js"></script>
+<script src="zxing.min.js"></script>
+<style>
+  :root{--pri:#06695d;--pri2:#04463e;--bg:#f4f6f8;--ink:#1d2733;--muted:#667585;--line:#d5dce3;--ok:#1a7f37;--bad:#c62828;--warn:#b35900}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:Segoe UI,system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+  header{position:sticky;top:0;z-index:10;background:var(--pri);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:8px}
+  header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub{font-size:12px;opacity:.85;font-weight:400}
+  .hbtn{background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;font-size:15px}
+  main{padding:10px 12px calc(90px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+  input[type=text],input[type=number],input[type=search]{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid #9fb0bf;border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus{outline:3px solid #f0a50066;border-color:var(--pri)}
+  button{font:inherit;border-radius:10px;border:1px solid var(--pri2);background:var(--pri);color:#fff;padding:12px 14px;font-weight:700;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  button.sec{background:#d4ebe6;color:var(--pri2);border-color:var(--pri)}
+  button.red{background:#b71c1c;border-color:#8e1414}
+  button.navy{background:#283c63;border-color:#1b2a47}
+  button.green{background:#1d6f42;border-color:#14532f}
+  button:disabled{background:#aab4bf;border-color:#97a2ad;color:#eef1f4}
+  .row{display:flex;gap:8px;align-items:center}
+  .grow{flex:1}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;background:#fff;color:var(--ink);border:2px solid #9fb0bf;font-size:18px;padding:14px}
+  .seg button.on{background:var(--pri);color:#fff;border-color:var(--pri2)}
+  .seg button.on.sel{background:#a35200;border-color:#7a3d00}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:13px}
+  .chip b{font-size:15px}
+  .area{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+  .area.fsr{background:#e7effc;color:#1f4fa3} .area.sel{background:#fff1e0;color:#a35200}
+  /* camera */
+  .cam{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:38vh;width:100%}
+  .cam video{width:100%;height:100%;object-fit:cover;display:block}
+  .cam .guide{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 8px #ff3b30;opacity:.85}
+  .cam .frame{position:absolute;left:8%;right:8%;top:28%;bottom:28%;border:2px solid rgba(255,255,255,.75);border-radius:8px}
+  .cam .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px;font-size:15px;background:rgba(0,0,0,.55)}
+  .cam .camBtns{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+  .cam .camBtns button{padding:8px 10px;font-size:14px;background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.5)}
+  .cam.hit{outline:4px solid #34c759}
+  .qtyRow{display:flex;gap:8px;align-items:stretch}
+  .qtyRow button{width:56px;font-size:24px;padding:0}
+  #qty{text-align:center;font-size:26px;font-weight:700}
+  #bc{font-size:20px;font-weight:700;letter-spacing:.5px}
+  #btnSave{width:100%;font-size:20px;padding:16px;margin-top:12px}
+  .dup{margin-top:8px;font-size:14px;background:#fff8e1;border:1px solid #f0c36d;border-radius:8px;padding:6px 10px;display:none}
+  .dup.show{display:block}
+  /* list */
+  .list{width:100%;border-collapse:collapse;font-size:15px}
+  .list th,.list td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  .list th{font-size:12px;color:var(--muted);text-transform:uppercase}
+  .list td.q{text-align:right;font-weight:700;font-size:17px}
+  .list td.n{color:var(--muted);font-size:13px;width:34px}
+  .list td.t{color:var(--muted);font-size:12px;white-space:nowrap}
+  .list tr{cursor:pointer} .list tr:active{background:#eef7f5}
+  .list tr.new td{background:#e8f5e9}
+  /* bottom bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:10;max-width:640px;margin:0 auto}
+  .bar button{flex:1;padding:12px 6px;font-size:15px}
+  /* dialogs + toast */
+  .dlg{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .dlg.hidden,.hidden{display:none !important}
+  .dlg .box{background:#fff;width:100%;max-width:640px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .dlg h3{margin:0 0 8px}
+  .dlg .acts{display:flex;gap:8px;margin-top:14px} .dlg .acts button{flex:1}
+  .menu button{display:block;width:100%;margin-bottom:8px;text-align:left}
+  #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 16px;border-radius:20px;font-size:15px;z-index:60;max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+  #toast.show{opacity:1}
+  #toast.ok{background:var(--ok)} #toast.err{background:var(--bad)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="title">Cycle Count Scanner</h1>
+  <button class="hbtn hidden" id="btnInstall">⤓ Install</button>
+  <button class="hbtn" id="btnMenu" aria-label="Menu">☰</button>
+</header>
+
+<!-- ============ SETUP ============ -->
+<main id="setup" class="hidden">
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:18px">New count</h2>
+    <div class="hint">The Excel file name will be <b>Department + Area</b>, e.g. <b>Baby O FSR</b>, so the Cycle Count app knows if it is FSR or SEL.</div>
+    <label for="sDept">Department / Location</label>
+    <input type="text" id="sDept" placeholder="e.g. Baby O" autocomplete="off">
+    <label>Area</label>
+    <div class="seg" id="sArea">
+      <button type="button" data-a="FSR">FSR</button>
+      <button type="button" data-a="SEL">SEL</button>
+    </div>
+    <label for="sStore">Store (optional)</label>
+    <input type="text" id="sStore" placeholder="e.g. 4618" inputmode="numeric" autocomplete="off">
+    <label for="sBy">Scanned by (optional)</label>
+    <input type="text" id="sBy" placeholder="Your name" autocomplete="off">
+    <button id="btnStart" style="width:100%;margin-top:16px;font-size:18px">Start counting ▶</button>
+  </div>
+</main>
+
+<!-- ============ SCAN ============ -->
+<main id="scan" class="hidden">
+  <div class="chips" id="chips"></div>
+
+  <div class="card" style="padding:8px">
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted></video>
+      <div class="frame"></div><div class="guide"></div>
+      <div class="msg" id="camMsg"><div>📷 Tap <b>Start camera</b> to scan<br><span style="font-size:13px;opacity:.8">or type the barcode below</span></div></div>
+      <div class="camBtns">
+        <button id="btnTorch" class="hidden" title="Flashlight">🔦</button>
+        <button id="btnCam">▶ Start camera</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="bc" style="margin-top:0">Barcode</label>
+    <input type="text" id="bc" placeholder="Scan or type barcode" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next">
+    <div class="dup" id="dup"></div>
+    <label for="qty">Qty</label>
+    <div class="qtyRow">
+      <button class="sec" id="qMinus" type="button">−</button>
+      <input type="text" id="qty" inputmode="decimal" value="1" autocomplete="off" enterkeyhint="done">
+      <button class="sec" id="qPlus" type="button">+</button>
+    </div>
+    <button id="btnSave">✔ SAVE &amp; NEXT</button>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:6px">
+      <b class="grow">Scanned lines</b>
+      <button class="sec" id="btnUndo" style="padding:6px 10px;font-size:14px">↶ Undo last</button>
+    </div>
+    <input type="search" id="find" placeholder="🔍 Find barcode in list" style="font-size:15px;padding:8px 10px;margin-bottom:6px">
+    <table class="list"><thead><tr><th>#</th><th>Barcode</th><th style="text-align:right">Qty</th><th>Time</th></tr></thead><tbody id="lines"></tbody></table>
+    <div class="hint" id="listInfo"></div>
+  </div>
+</main>
+
+<div class="bar hidden" id="bar">
+  <button class="green" id="btnXls">⭳ Excel</button>
+  <button class="navy" id="btnShare">📤 Share (Viber)</button>
+</div>
+
+<!-- edit one line -->
+<div class="dlg hidden" id="dlgEdit"><div class="box">
+  <h3>Edit line <span id="eNo"></span></h3>
+  <div class="hint" id="eBc" style="font-size:16px;color:var(--ink);font-weight:700"></div>
+  <label for="eQty">Qty</label>
+  <input type="text" id="eQty" inputmode="decimal">
+  <div class="acts">
+    <button class="red" id="eDel">🗑 Delete</button>
+    <button class="sec" id="eCancel">Cancel</button>
+    <button id="eSave">Save</button>
+  </div>
+</div></div>
+
+<!-- menu -->
+<div class="dlg hidden" id="dlgMenu"><div class="box menu">
+  <h3>Menu</h3>
+  <button class="green" id="mXls">⭳ Export Excel</button>
+  <button class="navy" id="mShare">📤 Share Excel (Viber…)</button>
+  <button class="sec" id="mCsv">📤 Share as CSV</button>
+  <button class="sec" id="mEditSession">✏ Change Department / Area</button>
+  <button class="red" id="mNew">🧹 New count (clear all lines)</button>
+  <button class="sec" id="mClose">Close</button>
+  <div class="hint" id="mInfo"></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* =====================================================================
+   STORAGE: kept on this phone only (IndexedDB) until exported and cleared.
+   Nothing is sent to any server.
+   ===================================================================== */
+const DB = {
+  db: null,
+  async open(){
+    if (this.db) return this.db;
+    this.db = await new Promise((ok, bad) => {
+      const r = indexedDB.open('CycleCountScanner', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error);
+    });
+    return this.db;
+  },
+  async get(k){ const db = await this.open(); return new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(undefined); }); },
+  async set(k, v){ const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
+};
+let S = null;   // {session:{dept, area, store, by, started}, lines:[{bc, qty, t}], exportedAt, changedAt}
+async function persist(){ S.changedAt = Date.now(); try { await DB.set('state', S); } catch(e){ toast('Could not save on phone: ' + e.message, 'err'); } }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => Number(n).toLocaleString(undefined, {maximumFractionDigits: 3});
+const pad = n => String(n).padStart(2, '0');
+const stamp = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+const timeOf = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+let toastT = null;
+function toast(text, type){ const el = $('toast'); el.textContent = text; el.className = 'show ' + (type || ''); clearTimeout(toastT); toastT = setTimeout(() => el.className = '', 2600); }
+function normBc(s){ return String(s || '').trim().replace(/\s+/g, ''); }
+/* GTIN check digit (EAN-13/8, UPC-A, GTIN-14): rejects misreads from the camera */
+function gtinOk(s){
+  if (!/^\d+$/.test(s) || ![8, 12, 13, 14].includes(s.length)) return true;   // not a GTIN: accept
+  const d = s.split('').map(Number), chk = d.pop();
+  let sum = 0; d.reverse().forEach((v, i) => sum += v * (i % 2 === 0 ? 3 : 1));
+  return (10 - sum % 10) % 10 === chk;
+}
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+function showSetup(edit){
+  $('setup').classList.remove('hidden'); $('scan').classList.add('hidden'); $('bar').classList.add('hidden');
+  const s = (edit && S && S.session) || {};
+  $('sDept').value = s.dept || ''; $('sStore').value = s.store || ''; $('sBy').value = s.by || '';
+  setArea(s.area || '');
+  $('btnStart').textContent = edit ? 'Save ✔' : 'Start counting ▶';
+  $('title').innerHTML = edit ? 'Change Department / Area' : 'Cycle Count Scanner';
+  stopCam();
+}
+let pickedArea = '';
+function setArea(a){ pickedArea = a; document.querySelectorAll('#sArea button').forEach(b => { b.classList.toggle('on', b.dataset.a === a); b.classList.toggle('sel', b.dataset.a === 'SEL'); }); }
+$('sArea').onclick = e => { const b = e.target.closest('button'); if (b) setArea(b.dataset.a); };
+$('btnStart').onclick = async () => {
+  const dept = $('sDept').value.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!dept){ toast('Enter the Department / Location', 'err'); $('sDept').focus(); return; }
+  if (!pickedArea){ toast('Choose the Area: FSR or SEL', 'err'); return; }
+  const session = {dept, area: pickedArea, store: $('sStore').value.trim(), by: $('sBy').value.trim(),
+                   started: (S && S.session && S.session.started) || Date.now()};
+  if (!S) S = {lines: []};
+  S.session = session;
+  await persist();
+  showScan();
+};
+function showScan(){
+  $('setup').classList.add('hidden'); $('scan').classList.remove('hidden'); $('bar').classList.remove('hidden');
+  const s = S.session;
+  $('title').innerHTML = `${esc(s.dept)}<span class="area ${s.area.toLowerCase()}">${esc(s.area)}</span>` + (s.store ? ` <span class="sub">· ${esc(s.store)}</span>` : '');
+  render();
+  $('bc').focus();
+}
+
+/* =====================================================================
+   SAVE A LINE
+   ===================================================================== */
+function readQty(v){ const s = String(v).trim().replace(',', '.'); if (s === '' || isNaN(+s)) return null; return Math.round(+s * 1000) / 1000; }
+let lastSavedBc = '', lastSavedAt = 0, newIdx = -1;
+async function saveLine(){
+  const bc = normBc($('bc').value), q = readQty($('qty').value);
+  if (!bc){ toast('Scan or type a barcode first', 'err'); $('bc').focus(); return; }
+  if (q === null || q <= 0){ toast('Enter a qty above 0', 'err'); $('qty').focus(); $('qty').select(); return; }
+  if (q > 999 && !confirm(`Qty ${fmt(q)} is very large. Save it?`)) return;
+  S.lines.push({bc, qty: q, t: Date.now()});
+  newIdx = S.lines.length - 1;
+  await persist();
+  lastSavedBc = bc; lastSavedAt = Date.now();
+  beep(1200, 70); vibrate(40);
+  toast(`Saved ${bc} × ${fmt(q)}`, 'ok');
+  $('bc').value = ''; $('qty').value = '1'; hideDup();
+  render();
+  if (camOn) resumeDetect(); else $('bc').focus();
+}
+$('btnSave').onclick = saveLine;
+$('bc').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (normBc($('bc').value)){ showDup(normBc($('bc').value)); focusQty(); } } });
+$('bc').addEventListener('input', () => { const b = normBc($('bc').value); if (b.length >= 6) showDup(b); else hideDup(); });
+$('qty').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); saveLine(); } });
+$('qMinus').onclick = () => { const q = readQty($('qty').value) || 1; $('qty').value = Math.max(1, q - 1); };
+$('qPlus').onclick = () => { const q = readQty($('qty').value) || 0; $('qty').value = q + 1; };
+function focusQty(){ const q = $('qty'); q.focus(); q.select(); }
+function showDup(bc){
+  const prev = S.lines.filter(l => l.bc === bc);
+  if (!prev.length) return hideDup();
+  $('dup').innerHTML = `⚠ Already scanned <b>${prev.length}×</b> (total qty <b>${fmt(prev.reduce((a, l) => a + l.qty, 0))}</b>). Saving adds a new line.`;
+  $('dup').classList.add('show');
+}
+function hideDup(){ $('dup').classList.remove('show'); }
+
+/* =====================================================================
+   LIST
+   ===================================================================== */
+function render(){
+  const L = S.lines, total = L.reduce((a, l) => a + l.qty, 0), uniq = new Set(L.map(l => l.bc)).size;
+  const exported = S.exportedAt && S.exportedAt >= (S.lastLineChange || 0);
+  $('chips').innerHTML = `<span class="chip"><b>${fmt(L.length)}</b> lines</span><span class="chip"><b>${fmt(uniq)}</b> barcodes</span>` +
+    `<span class="chip"><b>${fmt(total)}</b> total qty</span>` +
+    (L.length ? `<span class="chip" style="${exported ? 'border-color:#1a7f37;color:#1a7f37' : 'border-color:#b35900;color:#b35900'}">${exported ? '✔ exported' : '● not exported yet'}</span>` : '');
+  const f = normBc($('find').value);
+  const idx = []; for (let i = L.length - 1; i >= 0; i--) if (!f || L[i].bc.includes(f)) idx.push(i);
+  const show = idx.slice(0, 300);
+  $('lines').innerHTML = show.map(i => `<tr data-i="${i}" class="${i === newIdx ? 'new' : ''}"><td class="n">${i + 1}</td><td>${esc(L[i].bc)}</td><td class="q">${fmt(L[i].qty)}</td><td class="t">${timeOf(L[i].t)}</td></tr>`).join('') ||
+    `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px">${L.length ? 'No match' : 'No scans yet'}</td></tr>`;
+  $('listInfo').textContent = idx.length > show.length ? `Showing latest ${show.length} of ${idx.length}. Use Find to search.` : '';
+  $('btnUndo').disabled = !L.length;
+  $('btnXls').disabled = $('btnShare').disabled = !L.length;
+}
+$('find').oninput = render;
+$('btnUndo').onclick = async () => {
+  const l = S.lines[S.lines.length - 1]; if (!l) return;
+  if (!confirm(`Remove the last line?\n${l.bc} × ${fmt(l.qty)}`)) return;
+  S.lines.pop(); S.lastLineChange = Date.now(); await persist(); render(); toast('Last line removed');
+};
+let editI = -1;
+$('lines').onclick = e => {
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+  editI = +tr.dataset.i; const l = S.lines[editI];
+  $('eNo').textContent = '#' + (editI + 1); $('eBc').textContent = l.bc; $('eQty').value = l.qty;
+  $('dlgEdit').classList.remove('hidden'); setTimeout(() => { $('eQty').focus(); $('eQty').select(); }, 50);
+};
+$('eCancel').onclick = () => $('dlgEdit').classList.add('hidden');
+$('eSave').onclick = async () => {
+  const q = readQty($('eQty').value); if (q === null || q <= 0){ toast('Enter a qty above 0', 'err'); return; }
+  S.lines[editI].qty = q; S.lastLineChange = Date.now(); await persist(); $('dlgEdit').classList.add('hidden'); render(); toast('Qty updated', 'ok');
+};
+$('eQty').addEventListener('keydown', e => { if (e.key === 'Enter') $('eSave').click(); });
+$('eDel').onclick = async () => {
+  if (!confirm('Delete this line?')) return;
+  S.lines.splice(editI, 1); newIdx = -1; S.lastLineChange = Date.now(); await persist(); $('dlgEdit').classList.add('hidden'); render(); toast('Line deleted');
+};
+
+/* =====================================================================
+   CAMERA SCANNING
+   Android Chrome: built-in BarcodeDetector.  iPhone / others: ZXing library.
+   ===================================================================== */
+const video = $('video');
+let stream = null, camOn = false, detector = null, zxReader = null, loopT = null, paused = false, wakeLock = null;
+let cand = '', candN = 0;
+const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently: true});
+async function startCam(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('Camera needs the HTTPS link (GitHub Pages)', 'err'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
+  } catch(e){ $('camMsg').innerHTML = `<div>Camera not allowed.<br><span style="font-size:13px">Allow camera for this app in the phone settings, or type the barcode.</span></div>`; return; }
+  video.srcObject = stream; await video.play().catch(() => {});
+  camOn = true; paused = false; $('camMsg').classList.add('hidden'); $('btnCam').textContent = '■ Stop';
+  const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+  $('btnTorch').classList.toggle('hidden', !caps.torch);
+  try { // focus continuously when the phone supports it
+    if (caps.focusMode && caps.focusMode.includes('continuous')) await track.applyConstraints({advanced: [{focusMode: 'continuous'}]});
+  } catch {}
+  if ('BarcodeDetector' in window){
+    try {
+      const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'code_93', 'itf', 'codabar', 'qr_code', 'data_matrix'];
+      const have = await BarcodeDetector.getSupportedFormats();
+      detector = new BarcodeDetector({formats: want.filter(f => have.includes(f))});
+    } catch { detector = null; }
+  }
+  if (!detector && window.ZXing){
+    const hints = new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A,
+      ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.ITF, ZXing.BarcodeFormat.QR_CODE]);
+    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    zxReader = new ZXing.MultiFormatReader(); zxReader.setHints(hints);
+  }
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+  tick();
+}
+function stopCam(){
+  clearTimeout(loopT); camOn = false;
+  if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
+  $('btnCam').textContent = '▶ Start camera'; $('btnTorch').classList.add('hidden');
+  $('camMsg').classList.remove('hidden');
+  if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+$('btnCam').onclick = () => camOn ? stopCam() : startCam();
+let torch = false;
+$('btnTorch').onclick = async () => { try { torch = !torch; await stream.getVideoTracks()[0].applyConstraints({advanced: [{torch}]}); } catch { toast('Flashlight not available'); } };
+async function readFrame(){
+  if (!video.videoWidth) return null;
+  if (detector){
+    const r = await detector.detect(video);
+    return r.length ? r[0].rawValue : null;
+  }
+  if (zxReader){
+    // read the middle band of the picture (where the red line is): faster and fewer misreads
+    const vw = video.videoWidth, vh = video.videoHeight, cw = Math.min(vw, 960), ch = Math.round(vh * 0.45 * cw / vw);
+    canvas.width = cw; canvas.height = ch;
+    ctx.drawImage(video, 0, vh * 0.275, vw, vh * 0.45, 0, 0, cw, ch);
+    try {
+      const lum = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+      return zxReader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum))).getText();
+    } catch { return null; }
+  }
+  return null;
+}
+async function tick(){
+  if (!camOn) return;
+  if (!paused){
+    let v = null; try { v = await readFrame(); } catch {}
+    if (v){
+      v = normBc(v);
+      const recentSame = v === lastSavedBc && Date.now() - lastSavedAt < 2500;    // same item still in front of the camera
+      if (!recentSame && gtinOk(v)){
+        candN = v === cand ? candN + 1 : 1; cand = v;
+        if (candN >= (detector ? 1 : 2)) onScanned(v);                      // ZXing: needs 2 equal reads
+      }
+    }
+  }
+  loopT = setTimeout(tick, detector ? 120 : 160);
+}
+function onScanned(v){
+  paused = true; cand = ''; candN = 0;
+  $('bc').value = v; showDup(v);
+  beep(880, 90); vibrate(60);
+  const cam = $('cam'); cam.classList.add('hit'); setTimeout(() => cam.classList.remove('hit'), 400);
+  focusQty();
+}
+function resumeDetect(){ paused = false; }
+$('bc').addEventListener('focus', () => { if (camOn) paused = true; });     // typing by hand: stop the camera filling the box
+$('bc').addEventListener('blur', () => { if (camOn && !normBc($('bc').value)) paused = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && camOn) stopCam(); });
+
+/* ---------- sound + vibration ---------- */
+let actx = null;
+function beep(freq, ms){
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = freq; o.type = 'square'; g.gain.value = 0.06;
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000); } catch {}
+}
+const vibrate = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+
+/* =====================================================================
+   EXPORT EXCEL + SHARE (Viber, WhatsApp, email … via the phone's share menu)
+   File: "<Department> <FSR|SEL>_<date>_<time>.xlsx", columns Barcode | Qty | Scanned At | Scanned By
+   -> upload it in the Cycle Count app (Scanned Files): FSR/SEL is read from the file name.
+   ===================================================================== */
+function fileBase(){ const s = S.session; return `${s.dept} ${s.area}_${stamp(new Date())}`; }
+function buildXlsx(){
+  const s = S.session, rows = [['Barcode', 'Qty', 'Scanned At', 'Scanned By']];
+  for (const l of S.lines) rows.push([String(l.bc), l.qty, new Date(l.t).toLocaleString(), s.by || '']);
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  for (let r = 1; r < rows.length; r++){ const a = XLSX.utils.encode_cell({r, c: 0}); ws[a] = {t: 's', v: rows[r][0]}; }   // barcode stays text (leading zeros)
+  ws['!cols'] = [{wch: 18}, {wch: 8}, {wch: 22}, {wch: 16}];
+  const info = XLSX.utils.aoa_to_sheet([['Cycle Count Scanner', ''], ['Department / Location', s.dept], ['Area', s.area], ['Store', s.store || '-'],
+    ['Scanned by', s.by || '-'], ['Started', new Date(s.started).toLocaleString()], ['Exported', new Date().toLocaleString()],
+    ['Lines', S.lines.length], ['Total qty', S.lines.reduce((a, l) => a + l.qty, 0)]]);
+  info['!cols'] = [{wch: 22}, {wch: 30}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Scans');
+  XLSX.utils.book_append_sheet(wb, info, 'Info');
+  const name = fileBase() + '.xlsx';
+  return new File([XLSX.write(wb, {type: 'array', bookType: 'xlsx'})], name, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function buildCsv(){
+  const s = S.session, q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const lines = ['Barcode,Qty,Scanned At,Scanned By', ...S.lines.map(l => [q(l.bc), l.qty, q(new Date(l.t).toLocaleString()), q(s.by || '')].join(','))];
+  return new File(['﻿' + lines.join('\r\n')], fileBase() + '.csv', {type: 'text/csv'});
+}
+function download(file){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function markExported(){ S.exportedAt = Date.now(); S.lastLineChange = S.lastLineChange || 0; await persist(); render(); }
+async function exportXlsx(){
+  if (!S.lines.length) return;
+  const f = buildXlsx(); download(f); await markExported();
+  toast(`Saved ${f.name} (Downloads)`, 'ok');
+}
+async function shareFile(f){
+  if (navigator.canShare && navigator.canShare({files: [f]})){
+    try { await navigator.share({files: [f], title: f.name, text: `Cycle count ${S.session.dept} ${S.session.area}: ${S.lines.length} lines`}); await markExported(); return true; }
+    catch(e){ if (e.name === 'AbortError') return true; }
+  }
+  return false;
+}
+async function shareXlsx(){
+  if (!S.lines.length) return;
+  const f = buildXlsx();
+  if (await shareFile(f)) return;
+  // some phones cannot share .xlsx directly: offer CSV (also opens in Excel and in the Cycle Count app)
+  const c = buildCsv();
+  if (navigator.canShare && navigator.canShare({files: [c]}) && confirm('This phone cannot share an Excel file directly.\nShare it as CSV instead? (Opens in Excel and in the Cycle Count app.)')){
+    if (await shareFile(c)) return;
+  }
+  download(f); await markExported();
+  toast('Saved to Downloads. In Viber tap 📎 → File to send it.', 'ok');
+}
+async function shareCsv(){
+  if (!S.lines.length) return;
+  const c = buildCsv(); if (!(await shareFile(c))){ download(c); await markExported(); toast('CSV saved to Downloads', 'ok'); }
+}
+$('btnXls').onclick = exportXlsx; $('btnShare').onclick = shareXlsx;
+
+/* ---------- menu ---------- */
+const menu = show => $('dlgMenu').classList.toggle('hidden', !show);
+$('btnMenu').onclick = () => {
+  if (!S || !S.session){ return; }
+  $('mInfo').textContent = `Data is kept on this phone only until you start a new count. Lines: ${S.lines.length}.`;
+  menu(true);
+};
+$('mClose').onclick = () => menu(false);
+$('dlgMenu').onclick = e => { if (e.target.id === 'dlgMenu') menu(false); };
+$('mXls').onclick = () => { menu(false); exportXlsx(); };
+$('mShare').onclick = () => { menu(false); shareXlsx(); };
+$('mCsv').onclick = () => { menu(false); shareCsv(); };
+$('mEditSession').onclick = () => { menu(false); showSetup(true); };
+$('mNew').onclick = async () => {
+  menu(false);
+  const notExported = S.lines.length && !(S.exportedAt && S.exportedAt >= (S.lastLineChange || 0) && S.exportedAt >= (S.lines[S.lines.length - 1].t));
+  if (notExported && !confirm(`⚠ ${S.lines.length} lines are NOT exported yet.\nExport or share them first, or they will be lost.\n\nClear anyway?`)) return;
+  if (!confirm('Start a new count? All lines on this phone will be cleared.')) return;
+  S = {lines: []}; await persist(); showSetup(false);
+};
+
+/* ---------- install (Add to Home screen) ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('btnInstall').classList.remove('hidden'); });
+$('btnInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('btnInstall').classList.add('hidden'); };
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- start ---------- */
+(async () => {
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
+  try { S = await DB.get('state'); } catch { S = null; }
+  if (S && S.session) showScan(); else { S = S || {lines: []}; showSetup(false); }
+})();
+</script>
+</body>
+</html>
