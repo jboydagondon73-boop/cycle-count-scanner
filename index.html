@@ -37,7 +37,7 @@
   .row{display:flex;gap:8px;align-items:center}
   .grow{flex:1}
   .seg{display:flex;gap:8px}
-  .seg button{flex:1;background:#fff;color:var(--ink);border:2px solid #9fb0bf;font-size:18px;padding:14px}
+  .seg button{flex:1;background:#fff;color:var(--ink);border:2px solid #9fb0bf;font-size:18px;padding:12px}
   .seg button.on{background:var(--pri);color:#fff;border-color:var(--pri2)}
   .seg button.on.sel{background:#a35200;border-color:#7a3d00}
   .hint{font-size:13px;color:var(--muted);margin-top:6px}
@@ -46,10 +46,19 @@
   .chip b{font-size:15px}
   .area{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
   .area.fsr{background:#e7effc;color:#1f4fa3} .area.sel{background:#fff1e0;color:#a35200}
-  /* start buttons */
+  /* files */
+  #btnNew{width:100%;font-size:20px;padding:16px;border-radius:14px;margin-bottom:12px}
+  .fcard{background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .fcard.sel{border-left-color:#a35200}
+  .fcard .fh{font-size:18px;font-weight:800;cursor:pointer;word-break:break-word}
+  .fcard .d{font-size:13px;color:var(--muted);margin:3px 0 10px;cursor:pointer}
+  .fcard .row button{padding:10px 6px;font-size:14px}
+  .fcard .row .open{flex:2}
+  .fcard .row .sm{flex:1}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:15px}
+  /* count view */
   #btnScan{width:100%;font-size:24px;padding:22px 14px;border-radius:14px;letter-spacing:.5px;box-shadow:0 3px 10px #06695d55}
   #btnType{width:100%;margin-top:8px;font-size:16px}
-  /* list */
   .tabs{display:flex;gap:6px;margin-bottom:8px}
   .tabs button{flex:1;padding:8px;font-size:14px;background:#e6ecf1;color:var(--ink);border-color:#c3ced8}
   .tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri2)}
@@ -63,7 +72,6 @@
   .list .nm.unk{color:var(--warn)}
   .list tr{cursor:pointer} .list tr:active{background:#eef7f5}
   .list tr.new td{background:#e8f5e9}
-  /* bottom bar */
   .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:10;max-width:640px;margin:0 auto}
   .bar button{flex:1;padding:13px 6px;font-size:16px}
   /* full-screen scanner */
@@ -95,12 +103,13 @@
   .dlg h3{margin:0 0 8px}
   .dlg .acts{display:flex;gap:8px;margin-top:14px} .dlg .acts button{flex:1}
   .menu button{display:block;width:100%;margin-bottom:8px;text-align:left}
-  /* qty popup */
+  .fname{margin-top:12px;padding:10px;border-radius:10px;background:#f3faf8;border:1px dashed var(--pri);font-size:15px;word-break:break-word}
+  .fname.bad{background:#fdecea;border-color:var(--bad);color:var(--bad)}
   #dlgQty{z-index:70}
   #dlgQty .box{padding-top:12px}
   .qbc{font-size:22px;font-weight:800;letter-spacing:.5px;word-break:break-all}
   .qinfo{font-size:14px;margin-top:2px;min-height:18px}
-  .qinfo.ok{color:var(--ink)} .qinfo.unk{color:var(--warn);font-weight:700}
+  .qinfo.unk{color:var(--warn);font-weight:700}
   .qdup{margin-top:6px;font-size:14px;background:#fff8e1;border:1px solid #f0c36d;border-radius:8px;padding:5px 10px}
   .qdisp{display:flex;align-items:center;gap:8px;margin:10px 0 8px}
   .qdisp .lbl{font-size:14px;color:var(--muted);font-weight:700}
@@ -114,41 +123,25 @@
   #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 16px;border-radius:20px;font-size:15px;z-index:90;max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
   #toast.show{opacity:1}
   #toast.ok{background:var(--ok)} #toast.err{background:var(--bad)}
-  .past{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
-  .past .h{font-weight:700} .past .d{font-size:13px;color:var(--muted);margin:2px 0 8px}
-  .past .row button{flex:1;padding:8px;font-size:14px}
 </style>
 </head>
 <body>
 
 <header>
+  <button class="hbtn hidden" id="btnBack" aria-label="Back to files">←</button>
   <h1 id="title">Cycle Count Scanner</h1>
   <button class="hbtn hidden" id="btnInstall">⤓ Install</button>
   <button class="hbtn" id="btnMenu" aria-label="Menu">☰</button>
 </header>
 
-<!-- ============ SETUP ============ -->
-<main id="setup" class="hidden">
-  <div class="card">
-    <h2 style="margin:0 0 4px;font-size:18px">New count</h2>
-    <div class="hint">The Excel file name will be <b>Department + Area</b>, e.g. <b>Baby O FSR</b>, so the Cycle Count app knows if it is FSR or SEL.</div>
-    <label for="sDept">Department / Location</label>
-    <input type="text" id="sDept" placeholder="e.g. Baby O" autocomplete="off">
-    <label>Area</label>
-    <div class="seg" id="sArea">
-      <button type="button" data-a="FSR">FSR</button>
-      <button type="button" data-a="SEL">SEL</button>
-    </div>
-    <label for="sStore">Store (optional)</label>
-    <input type="text" id="sStore" placeholder="e.g. 4618" inputmode="numeric" autocomplete="off">
-    <label for="sBy">Scanned by (optional)</label>
-    <input type="text" id="sBy" placeholder="Your name" autocomplete="off">
-    <button id="btnStart" style="width:100%;margin-top:16px;font-size:18px">Start counting ▶</button>
-  </div>
+<!-- ============ FILES (first screen) ============ -->
+<main id="files" class="hidden">
+  <button id="btnNew">＋ New file</button>
+  <div id="fileList"></div>
 </main>
 
-<!-- ============ HOME (counting) ============ -->
-<main id="home" class="hidden">
+<!-- ============ ONE FILE: scanning ============ -->
+<main id="count" class="hidden">
   <div class="chips" id="chips"></div>
   <button id="btnScan">📷 START SCAN</button>
   <button id="btnType" class="sec">⌨ Type barcode</button>
@@ -167,6 +160,27 @@
   <button class="green" id="btnXls">⭳ Excel</button>
   <button class="navy" id="btnShare">📤 Share (Viber)</button>
 </div>
+
+<!-- ============ NEW / RENAME FILE ============ -->
+<div class="dlg hidden" id="dlgNew"><div class="box">
+  <h3 id="nTitle">New file</h3>
+  <label for="nDept" style="margin-top:0">Department / Location</label>
+  <input type="text" id="nDept" placeholder="e.g. Baby O" autocomplete="off">
+  <label>Area</label>
+  <div class="seg" id="nArea">
+    <button type="button" data-a="FSR">FSR</button>
+    <button type="button" data-a="SEL">SEL</button>
+  </div>
+  <div class="row">
+    <div class="grow"><label for="nStore">Store (optional)</label><input type="text" id="nStore" placeholder="e.g. 4618" inputmode="numeric" autocomplete="off"></div>
+    <div class="grow"><label for="nBy">Scanned by (optional)</label><input type="text" id="nBy" placeholder="Your name" autocomplete="off"></div>
+  </div>
+  <div class="fname" id="nPreview"></div>
+  <div class="acts">
+    <button class="sec" id="nCancel">Cancel</button>
+    <button id="nOk">Create &amp; scan ▶</button>
+  </div>
+</div></div>
 
 <!-- ============ FULL-SCREEN SCANNER ============ -->
 <div id="ov" class="hidden">
@@ -231,13 +245,14 @@
 <!-- menu -->
 <div class="dlg hidden" id="dlgMenu"><div class="box menu">
   <h3>Menu</h3>
-  <button class="green" id="mXls">⭳ Export Excel</button>
-  <button class="navy" id="mShare">📤 Share Excel (Viber…)</button>
-  <button class="sec" id="mCsv">📤 Share as CSV</button>
+  <div id="mFileBtns">
+    <button class="green" id="mXls">⭳ Export Excel</button>
+    <button class="navy" id="mShare">📤 Share Excel (Viber…)</button>
+    <button class="sec" id="mCsv">📤 Share as CSV</button>
+    <button class="sec" id="mRename">✏ Rename this file</button>
+    <button class="red" id="mDel">🗑 Delete this file</button>
+  </div>
   <button class="sec" id="mItems">📋 Item list (show item names)</button>
-  <button class="sec" id="mPast">🗂 Past counts</button>
-  <button class="sec" id="mEditSession">✏ Change Department / Area</button>
-  <button class="red" id="mNew">🧹 Finish &amp; start new count</button>
   <button class="sec" id="mClose">Close</button>
   <div class="hint" id="mInfo"></div>
 </div></div>
@@ -247,21 +262,12 @@
   <h3>📋 Item list</h3>
   <div class="hint" style="font-size:14px">Load the <b>Masterfile</b> (Excel or CSV with a <b>Bar Code</b> column) once. The scanner then shows the <b>item name</b> after each scan and warns if a barcode is not in the list. Stays on this phone, works offline.</div>
   <div class="card" style="margin-top:10px" id="itStatus"></div>
-  <label class="hidden" for="itFile">file</label>
   <input type="file" id="itFile" accept=".xlsx,.xls,.xlsm,.csv" class="hidden">
   <div class="acts">
     <button class="red" id="itRemove">Remove</button>
     <button id="itPick">📂 Load Masterfile</button>
   </div>
   <div class="acts"><button class="sec" id="itClose">Close</button></div>
-</div></div>
-
-<!-- past counts -->
-<div class="dlg hidden" id="dlgPast"><div class="box">
-  <h3>🗂 Past counts</h3>
-  <div class="hint" style="margin-bottom:10px">The last 15 finished counts stay on this phone, so you can share them again.</div>
-  <div id="pastList"></div>
-  <div class="acts"><button class="sec" id="pastClose">Close</button></div>
 </div></div>
 
 <div id="toast"></div>
@@ -272,7 +278,7 @@ const $ = id => document.getElementById(id);
 
 /* =====================================================================
    STORAGE: kept on this phone only (IndexedDB). Nothing is sent to any server.
-   keys: state (current count), archive (past counts), items (item list), prefs
+   keys: "f:<id>" one per file, items (item list), prefs
    ===================================================================== */
 const DB = {
   db: null,
@@ -288,16 +294,23 @@ const DB = {
   async get(k){ const db = await this.open(); return new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(undefined); }); },
   async set(k, v){ const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
   async del(k){ const db = await this.open(); return new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = ok; t.onerror = ok; }); },
+  async all(prefix){
+    const db = await this.open(), out = [];
+    return new Promise(ok => {
+      const q = db.transaction('kv').objectStore('kv').openCursor();
+      q.onsuccess = () => { const c = q.result; if (!c) return ok(out); if (String(c.key).startsWith(prefix)) out.push(c.value); c.continue(); };
+      q.onerror = () => ok(out);
+    });
+  },
 };
-let S = null;     // {session:{dept, area, store, by, started}, lines:[{bc, qty, t, nm}], exportedAt, lastLineChange}
-let P = {quick: false};
-async function persist(){ try { await DB.set('state', S); } catch(e){ toast('Could not save on phone: ' + e.message, 'err'); } }
+/* a file: {id, session:{dept, area, store, by, started}, lines:[{bc, qty, t, nm}], exportedAt, lastLineChange, updated} */
+let FILES = [], F = null, P = {quick: false, by: ''};
+async function saveFile(f){ f.updated = Date.now(); try { await DB.set('f:' + f.id, f); } catch(e){ toast('Could not save on phone: ' + e.message, 'err'); } }
+const savePrefs = () => DB.set('prefs', P).catch(() => {});
 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => Number(n).toLocaleString(undefined, {maximumFractionDigits: 3});
-const pad2 = n => String(n).padStart(2, '0');
-const stamp = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}`;
 const timeOf = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
 const dateTime = t => new Date(t).toLocaleString([], {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
 let toastT = null;
@@ -310,8 +323,12 @@ function gtinOk(s){
   let sum = 0; d.reverse().forEach((v, i) => sum += v * (i % 2 === 0 ? 3 : 1));
   return (10 - sum % 10) % 10 === chk;
 }
-const isExported = st => !!(st.exportedAt && st.exportedAt >= (st.lastLineChange || 0));
-const totalQty = st => st.lines.reduce((a, l) => a + l.qty, 0);
+const isExported = f => !!(f.exportedAt && f.exportedAt >= (f.lastLineChange || 0));
+const totalQty = f => f.lines.reduce((a, l) => a + l.qty, 0);
+const fileName = f => `${f.session.dept} ${f.session.area}`;
+const cleanDept = s => String(s).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+const areaTag = a => `<span class="area ${a.toLowerCase()}">${esc(a)}</span>`;
+function fileTitle(f){ const s = f.session; return `${esc(s.dept)}${areaTag(s.area)}` + (s.store ? ` <span class="sub">· ${esc(s.store)}</span>` : ''); }
 
 /* =====================================================================
    ITEM LIST (Masterfile) — optional, shows the item name after a scan
@@ -341,16 +358,14 @@ async function loadItemFile(file){
   await new Promise(r => setTimeout(r, 50));
   try {
     const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), {type: 'array'});
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const A = XLSX.utils.sheet_to_json(ws, {header: 1, raw: true, defval: ''});
+    const A = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: true, defval: ''});
     const norm = h => String(h).trim().toLowerCase().replace(/\s+/g, ' ');
+    const isBc = h => /^(bar ?code|barcode|upc|ean|gtin)$/.test(h);
     let hr = -1, H = [];
-    for (let i = 0; i < Math.min(A.length, 15); i++){
-      if (A[i].some(h => /^(bar ?code|barcode|upc|ean|gtin)$/.test(norm(h)))){ hr = i; H = A[i].map(norm); break; }
-    }
+    for (let i = 0; i < Math.min(A.length, 15); i++){ if (A[i].some(h => isBc(norm(h)))){ hr = i; H = A[i].map(norm); break; } }
     if (hr < 0){ toast('No "Bar Code" column found in this file', 'err'); return; }
     const col = names => { for (const n of names){ const i = H.indexOf(n); if (i >= 0) return i; } return -1; };
-    const cB = H.findIndex(h => /^(bar ?code|barcode|upc|ean|gtin)$/.test(h));
+    const cB = H.findIndex(isBc);
     const cN = col(['item name', 'name', 'description', 'item description', 'item desc']);
     const cD = col(['dept name', 'department', 'department name', 'dept']);
     const cI = col(['item', 'item code', 'item no', 'sku', 'code']);
@@ -362,7 +377,7 @@ async function loadItemFile(file){
     if (!rows.length){ toast('The item list is empty', 'err'); return; }
     ITEMS = {name: file.name, at: Date.now(), rows};
     await DB.set('items', ITEMS);
-    buildMap(); itemsStatus(); render();
+    buildMap(); itemsStatus(); if (F) render();
     toast(`Item list loaded: ${fmt(rows.length)} items`, 'ok');
   } catch(e){ toast('Could not read the file: ' + e.message, 'err'); }
 }
@@ -373,58 +388,122 @@ function itemsStatus(){
 }
 $('itPick').onclick = () => $('itFile').click();
 $('itFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadItemFile(f); };
-$('itRemove').onclick = async () => { if (!confirm('Remove the item list from this phone?')) return; ITEMS = null; buildMap(); await DB.del('items'); itemsStatus(); render(); };
+$('itRemove').onclick = async () => { if (!confirm('Remove the item list from this phone?')) return; ITEMS = null; buildMap(); await DB.del('items'); itemsStatus(); if (F) render(); };
 $('itClose').onclick = () => $('dlgItems').classList.add('hidden');
 
 /* =====================================================================
-   SCREENS
+   FILES SCREEN — create a file name first, then scan into it
    ===================================================================== */
-function showSetup(edit){
-  $('setup').classList.remove('hidden'); $('home').classList.add('hidden'); $('bar').classList.add('hidden');
-  const s = (edit && S && S.session) || {};
-  $('sDept').value = s.dept || ''; $('sStore').value = s.store || ''; $('sBy').value = s.by || (S && S.lastBy) || '';
-  setArea(s.area || '');
-  $('btnStart').textContent = edit ? 'Save ✔' : 'Start counting ▶';
-  $('title').textContent = edit ? 'Change Department / Area' : 'Cycle Count Scanner';
+function showFiles(){
+  F = null;
+  $('files').classList.remove('hidden'); $('count').classList.add('hidden'); $('bar').classList.add('hidden'); $('btnBack').classList.add('hidden');
+  $('title').textContent = 'Cycle Count Scanner';
+  renderFiles();
 }
-let pickedArea = '';
-function setArea(a){ pickedArea = a; document.querySelectorAll('#sArea button').forEach(b => { b.classList.toggle('on', b.dataset.a === a); b.classList.toggle('sel', b.dataset.a === 'SEL'); }); }
-$('sArea').onclick = e => { const b = e.target.closest('button'); if (b) setArea(b.dataset.a); };
-$('btnStart').onclick = async () => {
-  const dept = $('sDept').value.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!dept){ toast('Enter the Department / Location', 'err'); $('sDept').focus(); return; }
-  if (!pickedArea){ toast('Choose the Area: FSR or SEL', 'err'); return; }
-  if (!S) S = {lines: []};
-  S.session = {dept, area: pickedArea, store: $('sStore').value.trim(), by: $('sBy').value.trim(),
-               started: (S.session && S.session.started) || Date.now()};
-  S.lastBy = S.session.by;
-  await persist();
-  showHome();
+function renderFiles(){
+  FILES.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  $('fileList').innerHTML = FILES.length ? FILES.map(f => {
+    const n = f.lines.length, exp = isExported(f);
+    const st = !n ? '<span>empty</span>' : exp ? '<span style="color:#1a7f37">✔ exported</span>' : '<span style="color:#b35900">● not exported</span>';
+    return `<div class="fcard ${f.session.area === 'SEL' ? 'sel' : ''}" data-id="${f.id}">
+      <div class="fh" data-a="open">${esc(f.session.dept)}${areaTag(f.session.area)}</div>
+      <div class="d" data-a="open">${fmt(n)} lines · qty ${fmt(totalQty(f))}${f.session.store ? ' · store ' + esc(f.session.store) : ''} · ${dateTime(f.updated || f.session.started)} · ${st}</div>
+      <div class="row">
+        <button class="open" data-a="open">📷 Open &amp; scan</button>
+        <button class="navy sm" data-a="share" ${n ? '' : 'disabled'} title="Share (Viber)">📤</button>
+        <button class="green sm" data-a="xls" ${n ? '' : 'disabled'} title="Excel">⭳</button>
+        <button class="red sm" data-a="del" title="Delete">🗑</button>
+      </div></div>`;
+  }).join('') : '<div class="empty">No files yet.<br>Tap <b>＋ New file</b>, enter the Department / Location and FSR or SEL, then start scanning.</div>';
+}
+$('fileList').onclick = async e => {
+  const b = e.target.closest('[data-a]'), card = e.target.closest('.fcard'); if (!b || !card) return;
+  const f = FILES.find(x => x.id === card.dataset.id); if (!f) return;
+  const a = b.dataset.a;
+  if (a === 'open') showCount(f);
+  else if (a === 'share') shareXlsx(f);
+  else if (a === 'xls') exportXlsx(f);
+  else if (a === 'del') deleteFile(f);
 };
-function sessionTitle(){ const s = S.session; return `${esc(s.dept)}<span class="area ${s.area.toLowerCase()}">${esc(s.area)}</span>` + (s.store ? ` <span class="sub">· ${esc(s.store)}</span>` : ''); }
-function showHome(){
-  $('setup').classList.add('hidden'); $('home').classList.remove('hidden'); $('bar').classList.remove('hidden');
-  $('title').innerHTML = sessionTitle();
-  render();
+async function deleteFile(f){
+  const n = f.lines.length;
+  const warn = n && !isExported(f) ? `\n\n⚠ ${n} lines are NOT exported yet and will be lost.` : '';
+  if (!confirm(`Delete file "${fileName(f)}"${n ? ` (${n} lines)` : ''}?${warn}`)) return;
+  await DB.del('f:' + f.id);
+  FILES = FILES.filter(x => x !== f);
+  toast('File deleted');
+  showFiles();
 }
 
+/* ---------- new / rename dialog ---------- */
+let nArea = '', nEdit = null;
+function setNArea(a){ nArea = a; document.querySelectorAll('#nArea button').forEach(b => { b.classList.toggle('on', b.dataset.a === a); b.classList.toggle('sel', b.dataset.a === 'SEL'); }); nPreview(); }
+$('nArea').onclick = e => { const b = e.target.closest('button'); if (b) setNArea(b.dataset.a); };
+function nameTaken(name, except){ const k = name.toLowerCase(); return FILES.some(f => f !== except && fileName(f).toLowerCase() === k); }
+function nPreview(){
+  const d = cleanDept($('nDept').value), el = $('nPreview');
+  if (!d || !nArea){ el.className = 'fname'; el.innerHTML = 'File name: <b>' + (d ? esc(d) + ' …' : '…') + '</b>' + (nArea ? '' : ' — choose FSR or SEL'); return false; }
+  const name = `${d} ${nArea}`;
+  if (nameTaken(name, nEdit)){ el.className = 'fname bad'; el.innerHTML = `⚠ <b>${esc(name)}</b> already exists. Please use another name, e.g. add the location: <b>${esc(d)} Aisle 2 ${nArea}</b>`; return false; }
+  el.className = 'fname'; el.innerHTML = `File name: <b>${esc(name)}.xlsx</b>`; return true;
+}
+$('nDept').oninput = nPreview;
+function openNew(edit){
+  nEdit = edit || null;
+  const s = edit ? edit.session : {};
+  $('nTitle').textContent = edit ? 'Rename file' : 'New file';
+  $('nOk').innerHTML = edit ? 'Save ✔' : 'Create &amp; scan ▶';
+  $('nDept').value = s.dept || ''; $('nStore').value = s.store || ''; $('nBy').value = s.by || P.by || '';
+  setNArea(s.area || '');
+  $('dlgNew').classList.remove('hidden');
+  if (!edit) setTimeout(() => $('nDept').focus(), 50);
+}
+$('btnNew').onclick = () => openNew(null);
+$('nCancel').onclick = () => $('dlgNew').classList.add('hidden');
+$('nDept').addEventListener('keydown', e => { if (e.key === 'Enter') $('nDept').blur(); });
+$('nOk').onclick = async () => {
+  const dept = cleanDept($('nDept').value);
+  if (!dept){ toast('Enter the Department / Location', 'err'); $('nDept').focus(); return; }
+  if (!nArea){ toast('Choose the Area: FSR or SEL', 'err'); return; }
+  if (!nPreview()){ toast('This file name already exists', 'err'); return; }
+  const store = $('nStore').value.trim(), by = $('nBy').value.trim();
+  P.by = by; savePrefs();
+  let f = nEdit;
+  if (f){ Object.assign(f.session, {dept, area: nArea, store, by}); }
+  else { f = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), session: {dept, area: nArea, store, by, started: Date.now()}, lines: []}; FILES.push(f); }
+  await saveFile(f);
+  $('dlgNew').classList.add('hidden');
+  if (nEdit){ toast('File renamed', 'ok'); if (F) showCount(F); else renderFiles(); }
+  else { showCount(f); toast(`File "${fileName(f)}" created`, 'ok'); }
+};
+
 /* =====================================================================
-   SAVE A LINE
-   Quick mode (Auto +1): the same barcode scanned again right after is added to the same line,
-   so the Cycle Count app does not get hundreds of 1-qty scans.
+   ONE FILE (count view)
    ===================================================================== */
+function showCount(f){
+  F = f; newIdx = -1; $('find').value = '';
+  $('files').classList.add('hidden'); $('count').classList.remove('hidden'); $('bar').classList.remove('hidden'); $('btnBack').classList.remove('hidden');
+  $('title').innerHTML = fileTitle(f);
+  render(); window.scrollTo(0, 0);
+}
+$('btnBack').onclick = showFiles;
+
+/* ---------- save a line ----------
+   Auto +1: the same barcode scanned again right after is added to the same line,
+   so the Cycle Count app does not get hundreds of 1-qty scans. */
 function readQty(v){ const s = String(v).trim().replace(',', '.'); if (s === '' || isNaN(+s)) return null; return Math.round(+s * 1000) / 1000; }
 let newIdx = -1, lastSavedBc = '', lastSavedAt = 0;
 async function addLine(bc, q, merge){
   const it = lookup(bc), nm = it ? it[1] : '', now = Date.now();
-  const last = S.lines[S.lines.length - 1];
+  const last = F.lines[F.lines.length - 1];
   let total;
-  if (merge && last && last.bc === bc){ last.qty = Math.round((last.qty + q) * 1000) / 1000; last.t = now; total = last.qty; newIdx = S.lines.length - 1; }
-  else { S.lines.push({bc, qty: q, t: now, nm}); newIdx = S.lines.length - 1; total = q; }
-  S.lastLineChange = now; lastSavedBc = bc; lastSavedAt = now;
-  await persist();
+  if (merge && last && last.bc === bc){ last.qty = Math.round((last.qty + q) * 1000) / 1000; last.t = now; total = last.qty; }
+  else { F.lines.push({bc, qty: q, t: now, nm}); total = q; }
+  newIdx = F.lines.length - 1;
+  F.lastLineChange = now; lastSavedBc = bc; lastSavedAt = now;
+  await saveFile(F);
   render();
-  $('last').innerHTML = `✔ <b>${esc(bc)} × ${fmt(merge ? total : q)}</b>` + (nm ? ' · ' + esc(nm) : '') + (merge && total !== q ? ` <span style="opacity:.75">(+${fmt(q)})</span>` : '');
+  $('last').innerHTML = `✔ <b>${esc(bc)} × ${fmt(total)}</b>` + (nm ? ' · ' + esc(nm) : '') + (merge && total !== q ? ` <span style="opacity:.75">(+${fmt(q)})</span>` : '');
   beep(1200, 70); vibrate(40);
   return total;
 }
@@ -457,11 +536,10 @@ function qKey(k){
 }
 function qInfo(bc){
   const it = lookup(bc), el = $('qInfo');
-  if (!bc){ el.textContent = ''; el.className = 'qinfo'; }
-  else if (it){ el.textContent = nameOf(it); el.className = 'qinfo ok'; }
-  else if (MAP.size){ el.textContent = '⚠ Not in item list — check the barcode'; el.className = 'qinfo unk'; }
+  if (bc && it){ el.textContent = nameOf(it); el.className = 'qinfo'; }
+  else if (bc && MAP.size){ el.textContent = '⚠ Not in item list — check the barcode'; el.className = 'qinfo unk'; }
   else { el.textContent = ''; el.className = 'qinfo'; }
-  const prev = bc ? S.lines.filter(l => l.bc === bc) : [];
+  const prev = bc ? F.lines.filter(l => l.bc === bc) : [];
   $('qDup').classList.toggle('hidden', !prev.length);
   if (prev.length) $('qDup').innerHTML = `⚠ Already scanned <b>${prev.length}×</b> (total qty <b>${fmt(prev.reduce((a, l) => a + l.qty, 0))}</b>). Saving adds a new line.`;
 }
@@ -489,19 +567,17 @@ async function saveQty(){
   closeQty();
 }
 
-/* =====================================================================
-   LIST  (Lines = every save in order, By item = total per barcode)
-   ===================================================================== */
+/* ---------- list (Lines = every save in order, By item = total per barcode) ---------- */
 let view = 'lines';
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); };
 function nmCell(l){
-  const it = l.nm ? null : lookup(l.bc), nm = l.nm || (it ? it[1] : '');
+  const nm = l.nm || (lookup(l.bc) || [])[1] || '';
   if (nm) return `<div class="nm">${esc(nm)}</div>`;
   return MAP.size ? '<div class="nm unk">⚠ not in item list</div>' : '';
 }
 function render(){
-  if (!S || !S.session) return;
-  const L = S.lines, total = totalQty(S), uniq = new Set(L.map(l => l.bc)).size, exp = isExported(S);
+  if (!F) return;
+  const L = F.lines, total = totalQty(F), uniq = new Set(L.map(l => l.bc)).size, exp = isExported(F);
   $('chips').innerHTML = `<span class="chip"><b>${fmt(L.length)}</b> lines</span><span class="chip"><b>${fmt(uniq)}</b> items</span>` +
     `<span class="chip"><b>${fmt(total)}</b> total qty</span>` +
     (L.length ? `<span class="chip" style="${exp ? 'border-color:#1a7f37;color:#1a7f37' : 'border-color:#b35900;color:#b35900'}">${exp ? '✔ exported' : '● not exported yet'}</span>` : '');
@@ -529,28 +605,28 @@ function render(){
 }
 $('find').oninput = render;
 $('btnUndo').onclick = async () => {
-  const l = S.lines[S.lines.length - 1]; if (!l) return;
+  const l = F.lines[F.lines.length - 1]; if (!l) return;
   if (!confirm(`Remove the last line?\n${l.bc} × ${fmt(l.qty)}`)) return;
-  S.lines.pop(); newIdx = -1; S.lastLineChange = Date.now(); await persist(); render(); toast('Last line removed');
+  F.lines.pop(); newIdx = -1; F.lastLineChange = Date.now(); await saveFile(F); render(); toast('Last line removed');
 };
 let editI = -1;
 $('lines').onclick = e => {
   const g = e.target.closest('tr[data-bc]');
   if (g){ $('find').value = g.dataset.bc; $('tabs').querySelector('[data-v="lines"]').click(); return; }
   const tr = e.target.closest('tr[data-i]'); if (!tr) return;
-  editI = +tr.dataset.i; const l = S.lines[editI];
+  editI = +tr.dataset.i; const l = F.lines[editI];
   $('eNo').textContent = '#' + (editI + 1); $('eBc').textContent = l.bc; $('eNm').textContent = l.nm || nameOf(lookup(l.bc)); $('eQty').value = l.qty;
   $('dlgEdit').classList.remove('hidden'); setTimeout(() => { $('eQty').focus(); $('eQty').select(); }, 50);
 };
 $('eCancel').onclick = () => $('dlgEdit').classList.add('hidden');
 $('eSave').onclick = async () => {
   const q = readQty($('eQty').value); if (q === null || q <= 0){ toast('Enter a qty above 0', 'err'); return; }
-  S.lines[editI].qty = q; S.lastLineChange = Date.now(); await persist(); $('dlgEdit').classList.add('hidden'); render(); toast('Qty updated', 'ok');
+  F.lines[editI].qty = q; F.lastLineChange = Date.now(); await saveFile(F); $('dlgEdit').classList.add('hidden'); render(); toast('Qty updated', 'ok');
 };
 $('eQty').addEventListener('keydown', e => { if (e.key === 'Enter') $('eSave').click(); });
 $('eDel').onclick = async () => {
   if (!confirm('Delete this line?')) return;
-  S.lines.splice(editI, 1); newIdx = -1; S.lastLineChange = Date.now(); await persist(); $('dlgEdit').classList.add('hidden'); render(); toast('Line deleted');
+  F.lines.splice(editI, 1); newIdx = -1; F.lastLineChange = Date.now(); await saveFile(F); $('dlgEdit').classList.add('hidden'); render(); toast('Line deleted');
 };
 $('btnType').onclick = () => openQty('', true);
 
@@ -559,13 +635,13 @@ $('btnType').onclick = () => openQty('', true);
    Android Chrome: built-in BarcodeDetector.  iPhone / others: ZXing library.
    ===================================================================== */
 const video = $('video');
-let ovOpen = false, stream = null, camOn = false, detector = null, zxReader = null, loopT = null, paused = false, wakeLock = null;
+let ovOpen = false, stream = null, camOn = false, detector = null, zxReader = null, loopT = null, paused = false, wakeLock = null, torch = false;
 let cand = '', candN = 0, lastSeenAt = 0;
 const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently: true});
 
 function openScanner(){
   ovOpen = true; $('ov').classList.remove('hidden');
-  $('ovTitle').innerHTML = sessionTitle();
+  $('ovTitle').innerHTML = fileTitle(F);
   $('last').textContent = 'Ready to scan.';
   $('btnQuick').classList.toggle('on', P.quick);
   render();
@@ -582,9 +658,8 @@ window.addEventListener('popstate', () => { if (ovOpen) closeScanner(true); }); 
 $('btnScan').onclick = openScanner;
 $('ovClose').onclick = () => closeScanner(false);
 $('ovType').onclick = () => { paused = true; openQty('', true); };
-$('btnQuick').onclick = async () => {
-  P.quick = !P.quick; $('btnQuick').classList.toggle('on', P.quick);
-  await DB.set('prefs', P).catch(() => {});
+$('btnQuick').onclick = () => {
+  P.quick = !P.quick; $('btnQuick').classList.toggle('on', P.quick); savePrefs();
   toast(P.quick ? 'Auto +1 ON: each scan adds qty 1, no popup' : 'Auto +1 OFF: qty popup after each scan');
 };
 
@@ -615,8 +690,8 @@ async function startCam(){
     } catch { detector = null; }
   }
   if (!detector && !zxReader && window.ZXing){
-    const F = ZXing.BarcodeFormat, hints = new Map();
-    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.QR_CODE]);
+    const Fm = ZXing.BarcodeFormat, hints = new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [Fm.EAN_13, Fm.EAN_8, Fm.UPC_A, Fm.UPC_E, Fm.CODE_128, Fm.CODE_39, Fm.ITF, Fm.QR_CODE]);
     hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
     zxReader = new ZXing.MultiFormatReader(); zxReader.setHints(hints);
   }
@@ -629,7 +704,6 @@ function stopCam(){
   $('btnTorch').classList.add('hidden'); $('btnTorch').classList.remove('on');
   if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
 }
-let torch = false;
 $('btnTorch').onclick = async () => {
   try { torch = !torch; await stream.getVideoTracks()[0].applyConstraints({advanced: [{torch}]}); $('btnTorch').classList.toggle('on', torch); }
   catch { toast('Flashlight not available'); }
@@ -703,123 +777,84 @@ const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch 
 
 /* =====================================================================
    EXPORT EXCEL + SHARE (Viber, WhatsApp, email … via the phone's share menu)
-   File: "<Department> <FSR|SEL>_<date>_<time>.xlsx", columns Barcode | Qty | Item Name | Scanned At | Scanned By
+   File: "<Department> <FSR|SEL>.xlsx", columns Barcode | Qty | Item Name | Scanned At | Scanned By
    -> upload it in the Cycle Count app (Scanned Files): FSR/SEL is read from the file name.
    ===================================================================== */
-const fileBase = st => `${st.session.dept} ${st.session.area}_${stamp(new Date(st.closedAt || Date.now()))}`;
 const lineName = l => l.nm || (lookup(l.bc) || [])[1] || '';
-function buildXlsx(st){
-  const s = st.session, rows = [['Barcode', 'Qty', 'Item Name', 'Scanned At', 'Scanned By']];
-  for (const l of st.lines) rows.push([String(l.bc), l.qty, lineName(l), new Date(l.t).toLocaleString(), s.by || '']);
+function buildXlsx(f){
+  const s = f.session, rows = [['Barcode', 'Qty', 'Item Name', 'Scanned At', 'Scanned By']];
+  for (const l of f.lines) rows.push([String(l.bc), l.qty, lineName(l), new Date(l.t).toLocaleString(), s.by || '']);
   const ws = XLSX.utils.aoa_to_sheet(rows);
   for (let r = 1; r < rows.length; r++){ ws[XLSX.utils.encode_cell({r, c: 0})] = {t: 's', v: rows[r][0]}; }   // barcode stays text (leading zeros)
   ws['!cols'] = [{wch: 18}, {wch: 8}, {wch: 36}, {wch: 22}, {wch: 16}];
-  const info = XLSX.utils.aoa_to_sheet([['Cycle Count Scanner', ''], ['Department / Location', s.dept], ['Area', s.area], ['Store', s.store || '-'],
+  const info = XLSX.utils.aoa_to_sheet([['Cycle Count Scanner', ''], ['File', fileName(f)], ['Department / Location', s.dept], ['Area', s.area], ['Store', s.store || '-'],
     ['Scanned by', s.by || '-'], ['Started', new Date(s.started).toLocaleString()], ['Exported', new Date().toLocaleString()],
-    ['Lines', st.lines.length], ['Items', new Set(st.lines.map(l => l.bc)).size], ['Total qty', totalQty(st)]]);
+    ['Lines', f.lines.length], ['Items', new Set(f.lines.map(l => l.bc)).size], ['Total qty', totalQty(f)]]);
   info['!cols'] = [{wch: 22}, {wch: 30}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Scans');
   XLSX.utils.book_append_sheet(wb, info, 'Info');
-  return new File([XLSX.write(wb, {type: 'array', bookType: 'xlsx'})], fileBase(st) + '.xlsx', {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  return new File([XLSX.write(wb, {type: 'array', bookType: 'xlsx'})], fileName(f) + '.xlsx', {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-function buildCsv(st){
-  const s = st.session, q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v;
-  const lines = ['Barcode,Qty,Item Name,Scanned At,Scanned By', ...st.lines.map(l => [q(l.bc), l.qty, q(lineName(l)), q(new Date(l.t).toLocaleString()), q(s.by || '')].join(','))];
-  return new File(['﻿' + lines.join('\r\n')], fileBase(st) + '.csv', {type: 'text/csv'});
+function buildCsv(f){
+  const s = f.session, q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const lines = ['Barcode,Qty,Item Name,Scanned At,Scanned By', ...f.lines.map(l => [q(l.bc), l.qty, q(lineName(l)), q(new Date(l.t).toLocaleString()), q(s.by || '')].join(','))];
+  return new File(['﻿' + lines.join('\r\n')], fileName(f) + '.csv', {type: 'text/csv'});
 }
 function download(file){
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-async function markExported(st){
-  st.exportedAt = Date.now();
-  if (st === S){ await persist(); render(); } else await saveArchive();
+async function markExported(f){
+  f.exportedAt = Date.now(); await saveFile(f);
+  if (F === f) render(); else renderFiles();
 }
-async function shareFile(st, f){
-  if (navigator.canShare && navigator.canShare({files: [f]})){
-    try { await navigator.share({files: [f], title: f.name, text: `Cycle count ${st.session.dept} ${st.session.area}: ${st.lines.length} lines, qty ${fmt(totalQty(st))}`}); await markExported(st); return true; }
+async function shareFile(f, file){
+  if (navigator.canShare && navigator.canShare({files: [file]})){
+    try { await navigator.share({files: [file], title: file.name, text: `Cycle count ${fileName(f)}: ${f.lines.length} lines, qty ${fmt(totalQty(f))}`}); await markExported(f); return true; }
     catch(e){ if (e.name === 'AbortError') return true; }
   }
   return false;
 }
-async function exportXlsx(st){
-  if (!st.lines.length) return;
-  const f = buildXlsx(st); download(f); await markExported(st);
-  toast(`Saved ${f.name} (Downloads)`, 'ok');
+async function exportXlsx(f){
+  if (!f.lines.length) return;
+  const file = buildXlsx(f); download(file); await markExported(f);
+  toast(`Saved ${file.name} (Downloads)`, 'ok');
 }
-async function shareXlsx(st){
-  if (!st.lines.length) return;
-  const f = buildXlsx(st);
-  if (await shareFile(st, f)) return;
+async function shareXlsx(f){
+  if (!f.lines.length) return;
+  const file = buildXlsx(f);
+  if (await shareFile(f, file)) return;
   // some phones cannot share .xlsx directly: offer CSV (also opens in Excel and in the Cycle Count app)
-  const c = buildCsv(st);
+  const c = buildCsv(f);
   if (navigator.canShare && navigator.canShare({files: [c]}) && confirm('This phone cannot share an Excel file directly.\nShare it as CSV instead? (Opens in Excel and in the Cycle Count app.)')){
-    if (await shareFile(st, c)) return;
+    if (await shareFile(f, c)) return;
   }
-  download(f); await markExported(st);
+  download(file); await markExported(f);
   toast('Saved to Downloads. In Viber tap 📎 → File to send it.', 'ok');
 }
-async function shareCsv(st){
-  if (!st.lines.length) return;
-  const c = buildCsv(st); if (!(await shareFile(st, c))){ download(c); await markExported(st); toast('CSV saved to Downloads', 'ok'); }
+async function shareCsv(f){
+  if (!f.lines.length) return;
+  const c = buildCsv(f); if (!(await shareFile(f, c))){ download(c); await markExported(f); toast('CSV saved to Downloads', 'ok'); }
 }
-$('btnXls').onclick = () => exportXlsx(S); $('btnShare').onclick = () => shareXlsx(S);
-
-/* =====================================================================
-   PAST COUNTS (last 15 finished counts stay on the phone)
-   ===================================================================== */
-let ARCH = [];
-const saveArchive = () => DB.set('archive', ARCH).catch(() => {});
-function renderPast(){
-  $('pastList').innerHTML = ARCH.length ? ARCH.map((a, i) => `<div class="past">
-      <div class="h">${esc(a.session.dept)}<span class="area ${a.session.area.toLowerCase()}">${esc(a.session.area)}</span>${a.session.store ? ' · ' + esc(a.session.store) : ''}</div>
-      <div class="d">${dateTime(a.closedAt)} · ${fmt(a.lines.length)} lines · qty ${fmt(totalQty(a))} · ${isExported(a) ? '<span style="color:#1a7f37">✔ exported</span>' : '<span style="color:#b35900">● not exported</span>'}</div>
-      <div class="row"><button class="navy" data-a="share" data-i="${i}">📤 Share</button><button class="green" data-a="xls" data-i="${i}">⭳ Excel</button><button class="sec" data-a="open" data-i="${i}">↩ Reopen</button><button class="red" data-a="del" data-i="${i}">🗑</button></div>
-    </div>`).join('') : '<div class="hint">No past counts yet.</div>';
-}
-$('pastList').onclick = async e => {
-  const b = e.target.closest('button[data-a]'); if (!b) return;
-  const i = +b.dataset.i, a = ARCH[i];
-  if (b.dataset.a === 'share') await shareXlsx(a);
-  else if (b.dataset.a === 'xls') await exportXlsx(a);
-  else if (b.dataset.a === 'del'){ if (!confirm('Delete this past count from the phone?')) return; ARCH.splice(i, 1); await saveArchive(); }
-  else if (b.dataset.a === 'open'){
-    if (S.lines.length){ toast('Finish the current count first (Menu → Finish & start new count)', 'err'); return; }
-    ARCH.splice(i, 1); delete a.closedAt; S = a; await saveArchive(); await persist();
-    $('dlgPast').classList.add('hidden'); showHome(); toast('Count reopened', 'ok'); return;
-  }
-  renderPast();
-};
-$('pastClose').onclick = () => $('dlgPast').classList.add('hidden');
+$('btnXls').onclick = () => exportXlsx(F); $('btnShare').onclick = () => shareXlsx(F);
 
 /* ---------- menu ---------- */
 const menu = show => $('dlgMenu').classList.toggle('hidden', !show);
 $('btnMenu').onclick = () => {
-  const has = S && S.session && S.lines.length;
-  ['mXls', 'mShare', 'mCsv'].forEach(id => $(id).disabled = !has);
-  ['mEditSession', 'mNew'].forEach(id => $(id).classList.toggle('hidden', !(S && S.session)));
-  $('mInfo').textContent = 'Data stays on this phone only. ' + (ITEMS ? `Item list: ${fmt(ITEMS.rows.length)} items.` : 'No item list loaded.');
+  $('mFileBtns').classList.toggle('hidden', !F);
+  if (F) ['mXls', 'mShare', 'mCsv'].forEach(id => $(id).disabled = !F.lines.length);
+  $('mInfo').textContent = `Files are kept on this phone only (${FILES.length} file${FILES.length === 1 ? '' : 's'}). ` + (ITEMS ? `Item list: ${fmt(ITEMS.rows.length)} items.` : 'No item list loaded.');
   menu(true);
 };
 $('mClose').onclick = () => menu(false);
-document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d && d.id !== 'dlgQty') d.classList.add('hidden'); }));
-$('mXls').onclick = () => { menu(false); exportXlsx(S); };
-$('mShare').onclick = () => { menu(false); shareXlsx(S); };
-$('mCsv').onclick = () => { menu(false); shareCsv(S); };
+document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d && d.id !== 'dlgQty' && d.id !== 'dlgNew') d.classList.add('hidden'); }));
+$('mXls').onclick = () => { menu(false); exportXlsx(F); };
+$('mShare').onclick = () => { menu(false); shareXlsx(F); };
+$('mCsv').onclick = () => { menu(false); shareCsv(F); };
+$('mRename').onclick = () => { menu(false); openNew(F); };
+$('mDel').onclick = () => { menu(false); deleteFile(F); };
 $('mItems').onclick = () => { menu(false); itemsStatus(); $('dlgItems').classList.remove('hidden'); };
-$('mPast').onclick = () => { menu(false); renderPast(); $('dlgPast').classList.remove('hidden'); };
-$('mEditSession').onclick = () => { menu(false); showSetup(true); };
-$('mNew').onclick = async () => {
-  menu(false);
-  if (S.lines.length && !isExported(S) && !confirm(`⚠ ${S.lines.length} lines are NOT exported yet.\nYou can still share them later from Menu → Past counts.\n\nFinish this count?`)) return;
-  if (S.lines.length){
-    ARCH.unshift({session: S.session, lines: S.lines, exportedAt: S.exportedAt || 0, lastLineChange: S.lastLineChange || 0, closedAt: Date.now()});
-    ARCH = ARCH.slice(0, 15); await saveArchive();
-  }
-  S = {lines: [], lastBy: S.lastBy}; newIdx = -1; await persist(); showSetup(false);
-  toast('Count saved in Past counts', 'ok');
-};
 
 /* ---------- install (Add to Home screen) ---------- */
 let installEvt = null;
@@ -830,11 +865,20 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 /* ---------- start ---------- */
 (async () => {
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
-  try { S = await DB.get('state'); } catch { S = null; }
-  try { P = Object.assign({quick: false}, await DB.get('prefs')); } catch {}
-  try { ARCH = (await DB.get('archive')) || []; } catch {}
+  try { P = Object.assign({quick: false, by: ''}, await DB.get('prefs')); } catch {}
   try { ITEMS = (await DB.get('items')) || null; buildMap(); } catch {}
-  if (S && S.session) showHome(); else { S = S || {lines: []}; showSetup(false); }
+  try { FILES = await DB.all('f:'); } catch { FILES = []; }
+  // older version kept one count in "state" (+ "archive"): turn them into files
+  try {
+    const old = [await DB.get('state'), ...((await DB.get('archive')) || [])].filter(s => s && s.session && s.lines && s.lines.length);
+    for (const s of old){
+      const f = {id: 'm' + Math.random().toString(36).slice(2, 9), session: s.session, lines: s.lines, exportedAt: s.exportedAt || 0, lastLineChange: s.lastLineChange || 0};
+      let n = 2; const base = f.session.dept; while (nameTaken(fileName(f))) f.session.dept = `${base} ${n++}`;
+      FILES.push(f); await saveFile(f);
+    }
+    await DB.del('state'); await DB.del('archive');
+  } catch {}
+  showFiles();
 })();
 </script>
 </body>

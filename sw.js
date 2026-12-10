@@ -1,6 +1,6 @@
 /* Offline support: the app files are cached so the scanner works without signal.
    Change VERSION when you update any file, so phones pick up the new version. */
-const VERSION = 'cc-scanner-v2';
+const VERSION = 'cc-scanner-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './xlsx.full.min.js', './zxing.min.js',
                './icon-192.png', './icon-512.png', './maskable-512.png'];
 
